@@ -862,3 +862,42 @@ compile check of that follow-up guard.
 The snapshot collection and output occur outside GravityPhase brackets
 but add work and can perturb scheduling. This is visualization evidence,
 not a new overhead control or a replacement for original paper numbers.
+
+## 2026-10-18 — Chapter 7 conversion reruns at charmvz-cpp ecf5385
+
+Not new application runs. Every retained ChaNGa and LeanMD trace was
+reconverted with one pinned converter (`charmvz-cpp`
+`ecf5385bce58d377ac480006344dcd76d4296872`) so the thesis evaluation rests on
+one revision. Scripts are in `tools/ch7-rerun/`; the thesis records the
+results and their provenance in `master-thesis/thesis/scripts/ch7-provenance.md`
+and `thesis/data/ch7-runs/`.
+
+| Job | What | Outcome |
+|---|---|---|
+| 627329 | `cgroup-probe.sbatch`: does `--mem=2G` bind on `kura`? | no: `ConstrainRAMSpace=no`, 3 GiB touched under `--mem=2G` |
+| 627365 | `build.sbatch`: pinned build plus uncompressed/Snappy/ZSTD-9 variants, conda gcc 16.1.0, Arrow 25.0.0 | 8/8 test suites pass |
+| 627461 | `throughput.sbatch`: exclusive `kura-2a`, node-local `/tmp`, 10 traces x 3 runs (first cold via `posix_fadvise`), then codecs on 3 traces x 4 variants x 3 runs | completed; see below |
+
+Inputs: the 2026-08-26 replacement sweeps (`000000`/`000001`, jobs
+605954-605959; LeanMD jobs 605951-605953), plus `changa_smoke_598495`,
+`kabre_1_80_GreedyLB_198101` and the 2026-08-14 LeanMD one-host trace
+(job 600520). The default-layout one-host trace was read from the surviving
+extraction in `changa_bench/000000/000000_run-program/work`; the rest were
+staged under `/data/casch/charm-stuff/rerun-ch7/traces` and every staged file
+was checked against the SHA-256 manifest before conversion (417 files).
+
+Throughput: 235-258 thousand Execution rows/s; runs of a trace within 2.9%;
+cold within 1% of warm. 76-worker trace (118.2 M executions) 465 s median,
+17.4 GiB peak RSS; 20-process trace (88.5 M) 351 s, 10.6 GiB. Table contents of
+all ten conversions are identical to the workstation build's (Arrow IPC
+digests). Memory-limited runs could not be done here and ran on the
+workstation (cgroup v2, `systemd-run --user`).
+
+Codecs (smoke, LeanMD 80 PE, 20-process ChaNGa; 3 warm runs each): default
+ZSTD output 2.53-2.62x smaller than uncompressed for +4.5-7.4% time; Snappy
+1.52-1.53x for +2.7-5.4%; ZSTD level 9 only 0.9-1.4% smaller than default for
++32-45% time. Variants differ from the pinned tree only by the patches in
+`master-thesis/thesis/data/ch7-runs/kabre-codec-*.patch`.
+
+Cleanup: the staged traces under `rerun-ch7/traces` were deleted after the job
+(quota); results were copied to the thesis repository first.
