@@ -901,3 +901,42 @@ ZSTD output 2.53-2.62x smaller than uncompressed for +4.5-7.4% time; Snappy
 
 Cleanup: the staged traces under `rerun-ch7/traces` were deleted after the job
 (quota); results were copied to the thesis repository first.
+
+## 2026-10-18 — EQ3 overhead rerun at the traced sweep's ChaNGa commit
+
+The 2026-08-08 overhead pair (JUBE runs 4/5 of that epoch) predates the
+2026-08-09 ChaNGa bumps that added per-substep statistics, memory samples and
+`HeapBytes`; every trace in the thesis carries them. Rerun so both match.
+
+Private tree `/data/casch/charm-stuff/rerun-ch7/eq3`: `changa/bench.yml`
+verbatim from `cc3d457` (the 2026-08-26 sweep's definition; later commits
+changed the tracing configure line to `CXXFLAGS="$cache_stats_cxxflags"
+./configure`, which sets an explicitly empty CXXFLAGS), `changa/src` cloned
+from the shared checkout and checked out at `ce6d687` (reflog: the shared src
+sat there 2026-08-09 18:13 to 2026-08-27 05:14), `deps` symlinked to the shared
+tree. The shared checkout was not moved. Script:
+`tools/ch7-rerun/submit_overhead.sh`.
+
+| JUBE id (private tree) | tags | jobs |
+|---|---|---|
+| `000000` | `base cosmo ppn overhead` | 627629-627637 |
+| `000001` | `tracing cosmo ppn overhead` | 627638-627646 |
+| collector | `collect.sbatch` | 627647 |
+
+`SBATCH_HOLD=1` did not hold the JUBE submissions, so the pending tracing jobs
+were chained afterwards with `scontrol update Dependency=afterany:<prev>` to
+keep at most one trace (up to 3.5 GiB) on Lustre; 627638 had already started.
+All 18 completed, exit 0, no flush. Traced volumes 106M/1.4G/3.5G as in the
+sweep. `jube continue` cannot run inside a compute job (the uv tool's
+interpreter lives in a login node's /tmp); it was run on the login node.
+
+Results (`ccgrid2027/overhead/analyse_overhead.py`): paired per-step loop
+overhead +3.6/+4.5/+8.0% at 19/38/76 workers (August +3.5/+5.3/+6.4);
+avgPred +1.2/-0.1/+2.1%; maxObjLoad +1.5/+1.8/+3.0%. Exit-time write 4.9-6.2,
+23.1-76.8 and 114.1-175.2 s (August 4.9/22.6/29.9), and three of six one-node
+runs spent 20-24 s in setup: Lustre was heavily loaded, so end-to-end ratios
+are not meaningful for this session. Raw CSVs and the analysis output are in
+`master-thesis/thesis/data/ch7-runs/eq3-*`; job records archived locally under
+`/data/rerun-ch7/eq3/jube`. ChaNGa build trees were removed from the work
+directories afterwards (job.out/err, submit.job and physics CSVs kept);
+quota 88.9 GB.
