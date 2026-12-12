@@ -8,10 +8,11 @@
 # Output of every budgeted run is compared exactly with the same trace's
 # unlimited reference (charmvz-cpp tools/compare_tables.py --exact).
 set -u
-B=/data/rerun-ch7/build/charmvz-rel/charmvz
+# B and W can be overridden to measure another build or keep an earlier run.
+B=${B:-/data/rerun-ch7/build/charmvz-rel/charmvz}
 CMP=/home/casch/Projects/thesis_stuff/charmvz-cpp/tools/compare_tables.py
 T=/data/rerun-ch7/traces
-W=/data/rerun-ch7/constrained
+W=${W:-/data/rerun-ch7/constrained}
 R=$W/results.txt
 mkdir -p $W/spill
 echo "# $(date -Is) $(uname -r) $(lscpu | sed -n 's/^Model name: *//p')" >> $R

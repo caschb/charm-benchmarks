@@ -6,10 +6,12 @@
 set -u
 V=/home/casch/Projects/thesis_stuff/charmvz-cpp/charmvz-viz
 O=/data/rerun-ch7/out/changa-default0-605954
-R=/data/rerun-ch7/vizmem/results.txt
+# R can be overridden to keep an earlier run's results.
+R=${R:-/data/rerun-ch7/vizmem/results.txt}
 mkdir -p /data/rerun-ch7/vizmem/tmp
+# Spill directory of both engines.
 export POLARS_TEMP_DIR=/data/rerun-ch7/vizmem/tmp
-echo "# $(date -Is) polars $(cd $V && uv run -q python -c 'import polars; print(polars.__version__)')" >> $R
+echo "# $(date -Is) $(uname -r) charmvz-cpp $(git -C $V rev-parse --short HEAD) $(cd $V && uv run -q python -c 'import duckdb, polars; print("polars", polars.__version__, "duckdb", duckdb.__version__)')" >> $R
 F="usage_profile per_pe_utilization load_imbalance_score time_profile percent_imbalance noise_miner"
 for rep in 1 2 3; do
   for lim in 28G 2G 1G; do
