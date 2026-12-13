@@ -4,7 +4,7 @@
 # job, never on the frontend. The toolchain is a conda-forge environment with
 # the same package set as the Kabre one (/data/casch/tools/mkenv.sh).
 set -eu
-PIN=0283126
+PIN=1443668
 ROOT=$HOME/thesis-ch7
 ENV=$ROOT/env
 SRC=$ROOT/src-$PIN

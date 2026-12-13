@@ -7,7 +7,7 @@
 # the run (fincore records it). Same protocol as throughput.sbatch on Kabre.
 set -eu
 ROOT=$HOME/thesis-ch7
-B=$ROOT/builds-0283126
+B=$ROOT/builds-1443668
 ENV=$ROOT/env
 PY="$ENV/bin/python -I"
 export LD_LIBRARY_PATH="$ENV/lib:${LD_LIBRARY_PATH:-}"
